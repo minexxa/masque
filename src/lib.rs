@@ -19,6 +19,7 @@ pub mod server;
 pub mod sniffer;
 pub mod socks5;
 pub mod target;
+#[cfg(any(target_os = "linux", target_os = "android"))]
 pub mod tproxy;
 pub mod tunnel;
 pub mod udp;
