@@ -1,0 +1,32 @@
+[package]
+name = "masque"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.105"
+bytes = "1.12.2"
+clap = { version = "4.6.10", features = ["derive"] }
+env_logger = "0.11.12"
+futures = "0.3.34"
+h3 = "0.0.8"
+h3-datagram = "0.0.2"
+h3-quinn = { version = "0.0.10", features = ["datagram"] }
+http = "1.6.0"
+log = "0.4.35"
+quinn = "0.11.12"
+rcgen = "0.14.10"
+rustls = { version = "0.23.47", features = ["ring"] }
+rustls-pemfile = "2.2"
+tokio = { version = "1.54.1", features = ["full"] }
+
+# 本地补丁：h3 0.0.8 的 Protocol 不含 connect-tcp，为支持
+# CONNECT-TCP (draft-ietf-masque-connect-tcp) 在 vendor/h3 中补充了该变体
+[patch.crates-io]
+h3 = { path = "vendor/h3" }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+opt-level = 2
