@@ -75,6 +75,16 @@ impl Acquired {
     pub fn conn(&self) -> &quinn::Connection {
         &self.quinn_conn
     }
+
+    /// datagram 分发器（注册流路由用）
+    pub fn dispatcher(&self) -> &DatagramDispatcher {
+        &self.dispatcher
+    }
+
+    /// 本条连接的代次（invalidate 用）
+    pub fn generation(&self) -> u64 {
+        self.generation
+    }
 }
 
 impl H3Pool {
@@ -103,6 +113,16 @@ impl H3Pool {
             .socks_auth
             .as_ref()
             .map(|(u, p)| (u.as_str(), p.as_str()))
+    }
+
+    /// 分流引擎（未配置规则集时为 None，全部走 masque）
+    pub fn router(&self) -> Option<&Arc<crate::router::Router>> {
+        self.config.router.as_ref()
+    }
+
+    /// 是否启用流量嗅探
+    pub fn sniff(&self) -> bool {
+        self.config.sniff
     }
 
     /// 当前活跃连接数

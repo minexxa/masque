@@ -8,14 +8,23 @@
 pub mod auth;
 pub mod cert;
 pub mod client;
+pub mod config;
 pub mod dispatch;
+pub mod dns_server;
 pub mod http_inbound;
 pub mod pool;
+pub mod router;
+pub mod ruleset;
 pub mod server;
+pub mod sniffer;
 pub mod socks5;
 pub mod target;
+pub mod tproxy;
 pub mod tunnel;
 pub mod udp;
 
+pub use client::UdpFlowTarget;
+pub use router::{Router, Verdict};
 pub use target::Target;
+
 pub use tunnel::{ClassicConnectStream, TunnelStream};

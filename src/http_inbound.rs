@@ -28,13 +28,16 @@ struct ParsedRequest {
 
 /// 运行 HTTP 入站
 pub async fn run(config: ClientConfig) -> Result<()> {
-    let listener = tokio::net::TcpListener::bind(config.listen)
+    let pool = Arc::new(H3Pool::new(config.clone()));
+    run_with_pool(config.listen, &pool).await
+}
+
+/// 以既有连接池运行 HTTP 入站（配置驱动模式共享池）
+pub async fn run_with_pool(listen: std::net::SocketAddr, pool: &Arc<H3Pool>) -> Result<()> {
+    let listener = tokio::net::TcpListener::bind(listen)
         .await
         .context("绑定 HTTP 入站端口失败")?;
-    log::info!("[HTTP 代理入站] 监听 {}", config.listen);
-    log::info!("[HTTP 代理入站] 上游 MASQUE 服务端 {}", config.server);
-
-    let pool = Arc::new(H3Pool::new(config));
+    log::info!("[HTTP 代理入站] 监听 {listen}");
     loop {
         let (socket, peer) = listener.accept().await.context("HTTP 入站 accept 失败")?;
         log::info!("[HTTP 代理入站] 接入 {peer}");
@@ -45,9 +48,6 @@ pub async fn run(config: ClientConfig) -> Result<()> {
             }
         });
     }
-
-    #[allow(unreachable_code)]
-    Ok(())
 }
 
 async fn handle_client(mut socket: TcpStream, pool: &Arc<H3Pool>) -> Result<()> {

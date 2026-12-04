@@ -28,6 +28,11 @@ impl Target {
     }
 
     /// 用于日志的可读描述
+    /// 从 SocketAddr 构造（tproxy / UDP 目标）
+    pub fn from_ip(addr: std::net::SocketAddr) -> Self {
+        Target::Ip(addr.ip(), addr.port())
+    }
+
     pub fn display(&self) -> String {
         self.authority()
     }
